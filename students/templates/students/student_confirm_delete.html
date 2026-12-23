@@ -1,0 +1,23 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Delete Student</title>
+</head>
+<body>
+    <h1>Hapus Siswa</h1>
+
+<p>
+    Apakah kamu yakin ingin menghapus
+    {{ student.name }}?
+</p>
+
+<form method="POST">
+    {% csrf_token %}
+    <button type="submit">Ya, Hapus</button>
+</form>
+
+<a href="{% url 'student_list' %}">Batal</a>
+</body>
+</html>
+

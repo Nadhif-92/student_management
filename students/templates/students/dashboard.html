@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+</head>
+<body>
+    <h1>Student Management Dashboard</h1>
+
+    <div>
+        <h3>Total Students</h3>
+        <p>{{ total_students }}</p>
+    </div>
+
+    <div>
+        <h3>Total Classrooms</h3>
+        <p>{{ total_classrooms }}</p>
+    </div>
+
+    <div>
+        <h3>Total Attendance Records</h3>
+        <p>{{ total_attendance }}</p>
+    </div>
+
+    <div>
+        <h3>Average Score</h3>
+        <p>{{ average_score }}</p>
+    </div>
+
+    <a href="{% url 'student_list' %}">
+        View Students
+    </a>
+
+</body>
+</html>
+
+
+
+

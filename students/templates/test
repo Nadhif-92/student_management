@@ -1,0 +1,151 @@
+from django.http import HttpResponse, request
+
+
+def home(request):
+    return HttpResponse("""
+        <h1>Student Management System</h1>
+        <p>Welcome to our system!</p>
+        <p>Manage students, classes, attendance, and grades.</p>
+        <a href="/">Home</a>
+        <a href="/about/">About</a>
+        <a href="/students/">Students</a>
+        <a href="/teachers/">Teachers</a>
+        <a href="/contact/">Contact</a>
+    """)
+
+def about(request):
+    return HttpResponse("""
+        <h1>About Student Management System</h1>
+        <p>
+            This application is designed
+            to manage student information.
+        </p>
+    """)
+
+def student_list(request):
+    return HttpResponse("""
+        <h1>Student List</h1>
+        <p>No student data yet.</p>
+    """)
+
+def contact(request):
+    return HttpResponse("""
+        <h1>Contact Us</h1>
+        <p>Email: admin@student.com</p>
+        <p>Phone: 08123456789</p>
+    """)
+
+def teachers(request):
+    return HttpResponse("""
+        <h1>Teacher List</h1>
+        <p>No teacher data yet.</p>
+    """)
+
+
+
+from django.contrib import admin
+from django.urls import path
+from students.views import home, about, student_list, teachers, contact
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', home),
+    path('about/', about),
+    path('students/', student_list),
+    path('teachers/', teachers),
+    path('contact/', contact)
+]
+
+
+def student_create(request):
+    if request.method == "POST":
+        Student.objects.create(
+            name=request.POST.get("name", "").strip(),
+            age=request.POST.get("age"),
+            email=request.POST.get("email", "").strip()
+        )
+        return redirect("student_list")
+
+    return render(request, "students/student_form.html")
+
+
+def student_update(request, student_id):
+    student = get_object_or_404(Student, id=student_id)
+
+    if request.method == "POST":
+        student.name = request.POST.get("name", "").strip()
+        student.age = request.POST.get("age")
+        student.email = request.POST.get("email", "").strip()
+        student.save()
+
+        return redirect("student_list")
+
+    return render(
+        request,
+        "students/student_form.html",
+        {"student": student}
+    )
+
+def student_list(request):
+    students = Student.objects.all().order_by("name")
+
+    return render(
+        request,
+        "students/students.html",
+        {"students": students}
+    )
+
+
+def student_list(request):
+    students = Student.objects.prefetch_related(
+        "grade_set",
+        "attendance_set"
+    ).order_by("name")
+
+    for student in students:
+        grades = list(student.grade_set.all())
+        student.average = (
+            sum(grade.score for grade in grades) / len(grades)
+            if grades
+            else None
+        )
+
+        attendance_records = list(student.attendance_set.all())
+        total = len(attendance_records)
+        present = sum(
+            record.status == "Present"
+            for record in attendance_records
+        )
+        student.percentage = present / total * 100 if total else 0
+
+    return render(
+        request,
+        "students/students.html",
+        {"students": students}
+    )
+
+def average_grade(request, student_id):
+    #student = Student.objects.get(id=student_id)
+    average = Grade.objects.filter(student = student_id).aggregate(Avg("score"))["score__avg"]
+    result = Grade.objects.filter(student = student_id).aggregate(average_score=Avg("score"))
+
+    return render(
+        request,
+        "students/students.html",
+        {"average": average, "result": result["average_score"]}
+    )
+
+
+def student_attendance(request, student_id):
+    #student = get_object_or_404(Student, id=student_id)
+    #attendance_records = Attendance.objects.filter(student=student).order_by("date")
+    total = Attendance.objects.filter(student=student_id).count()
+    present = Attendance.objects.filter(student=student_id, status="Present").count()
+    percentage = (present / total * 100) if total else 0
+
+    return render(
+        request,
+        "students/students.html",
+        {"total": total, "present": present, "percentage": percentage}
+    )
+

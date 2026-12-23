@@ -1,0 +1,112 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student List</title>
+</head>
+<body>
+    <p>
+        Login sebagai: {{ request.user.username }}
+    </p>
+    {% if request.user.groups.all %}
+        <p>Anda terdaftar dalam suatu group.</p>
+    {% endif %}
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+    
+    <h1>Daftar Siswa</h1>
+
+    <form method="GET">
+        <input
+            type="text"
+            name="search"
+            placeholder="Cari siswa..."
+            value="{{ query }}"
+        >
+
+        <select name="classroom">
+            <option value="">Semua Kelas</option>
+
+            {% for classroom in classrooms %}
+                <option
+                    value="{{ classroom.id }}"
+                    {% if selected_classroom == classroom.id|stringformat:"s" %}
+                        selected
+                    {% endif %}
+                >
+                    {{ classroom.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Terapkan</button>
+    </form>
+
+    {% if perms.students.add_student %}
+        <a href="{% url 'student_create' %}">
+            Tambah Siswa
+        </a>
+    {% endif %}
+
+    <hr>
+
+    {% for student in page_obj %}
+        <div>
+            <h3>
+                <a href="{% url 'student_detail' student.id %}">
+                    {{ student.name }}
+                </a>
+            </h3>
+            <p>Umur: {{ student.age }}</p>
+            {% if perms.students.add_student %}
+                <p>Email: {{ student.email }}</p>
+            {% endif %}
+            {% if perms.students.change_student %}
+                <a href="{% url 'student_update' student.id %}">
+                    Edit
+                </a>
+                |
+            {% endif %}
+            {% if perms.students.delete_student %}
+                <a href="{% url 'student_delete' student.id %}">
+                    Hapus
+                </a>
+            {% endif %}
+          
+        </div>
+        <hr>
+    {% empty %}
+        <p>Belum ada data siswa.</p>
+    {% endfor %}
+    
+    <div>
+        {% if page_obj.has_previous %}
+            <a href="?page=1">First</a>
+            <a href="?search={{ query|urlencode }}&classroom={{ selected_classroom }}&page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
+        {% endif %}
+
+        <span>
+            Halaman {{ page_obj.number }}
+            dari {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?search={{ query|urlencode }}&classroom={{ selected_classroom }}&page={{ page_obj.next_page_number }}">
+                Next
+            </a>
+            <a href="?page={{ page_obj.paginator.num_pages }}">
+                Last
+            </a>
+        {% endif %}
+    </div>
+
+    <a href="/">Home</a>
+
+    <a href="/about/">About</a>
+</body>
+</html>
